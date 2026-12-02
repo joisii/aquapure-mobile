@@ -31,6 +31,7 @@ import type { Product } from '@/types/product';
 export default function HomeScreen() {
   // Stores the products received from Firestore
   const [products, setProducts] = useState<Product[]>([]);
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
 
   // Tracks whether products are currently being fetched
   const [loading, setLoading] = useState(true);
@@ -88,6 +89,30 @@ const handleLogout = async () => {
       setLoading(false);
     }
   };
+
+  const filteredProducts = selectedCategory
+  ? products.filter((product) => {
+      const productCategory = product.category
+        .trim()
+        .toLowerCase()
+        .replace(/[_-]+/g, ' ')
+        .replace(/\s+/g, ' ');
+
+      const selected = selectedCategory
+        .trim()
+        .toLowerCase();
+
+      if (selected === 'spare parts') {
+        return ['spares', 'spare', 'spare parts', 'spare part']
+          .includes(productCategory);
+      }
+
+      return (
+        productCategory === selected ||
+        productCategory === selected.slice(0, -1)
+      );
+    })
+  : products;
 
   return (
     <SafeAreaView style={styles.container}>
@@ -148,7 +173,11 @@ const handleLogout = async () => {
 
         <PromoBanner />
 
-        <CategorySection categories={categories} />
+        <CategorySection
+  categories={categories}
+  selectedCategory={selectedCategory}
+  onCategoryPress={setSelectedCategory}
+/>
 
         {loading ? (
           <View style={styles.messageContainer}>
@@ -168,14 +197,14 @@ const handleLogout = async () => {
               <Text style={styles.retryButtonText}>Try Again</Text>
             </TouchableOpacity>
           </View>
-        ) : products.length === 0 ? (
-          <View style={styles.messageContainer}>
+) : filteredProducts.length === 0 ? (
+            <View style={styles.messageContainer}>
             <Text style={styles.messageText}>
-              No products available right now.
-            </Text>
+  No products available in this category.
+</Text>
           </View>
         ) : (
-          <ProductSection products={products} />
+         <ProductSection products={filteredProducts} />
         )}
       </ScrollView>
     </SafeAreaView>

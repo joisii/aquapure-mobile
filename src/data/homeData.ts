@@ -18,9 +18,12 @@ export const products = [
   },
 ];
 
+
 export const categories = [
   { id: '1', icon: '💧', name: 'Purifiers' },
-  { id: '2', icon: '🚰', name: 'Filters' },
-  { id: '3', icon: '⚙️', name: 'Pumps' },
-  { id: '4', icon: '🔧', name: 'Spare Parts' },
+  { id: '2', icon: '🚰', name: 'Dispensers' },
+  { id: '3', icon: '🔍', name: 'Filters' },
+  { id: '4', icon: '⚙️', name: 'Pumps' },
+  { id: '5', icon: '🔧', name: 'Spare Parts' },
 ];
+

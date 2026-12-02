@@ -101,6 +101,24 @@ export default function ProfileScreen() {
           <Text style={styles.arrow}>›</Text>
         </TouchableOpacity>
 
+<TouchableOpacity
+  style={styles.menuItem}
+  onPress={() => router.push('/service-booking')}
+>
+  <Text style={styles.menuIcon}>🛠️</Text>
+  <Text style={styles.menuText}>Book a Service</Text>
+  <Text style={styles.arrow}>›</Text>
+</TouchableOpacity>
+
+<TouchableOpacity
+  style={styles.menuItem}
+  onPress={() => router.push('/my-services')}
+>
+  <Text style={styles.menuIcon}>📋</Text>
+  <Text style={styles.menuText}>My Service Requests</Text>
+  <Text style={styles.arrow}>›</Text>
+</TouchableOpacity>
+
         <TouchableOpacity
           style={[
             styles.logoutButton,
