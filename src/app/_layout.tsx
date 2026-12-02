@@ -37,6 +37,10 @@ export default function RootLayout() {
             <Stack.Screen name="cart" />
             <Stack.Screen name="login" />
             <Stack.Screen name="signup" />
+            <Stack.Screen
+  name="dealer-application"
+  options={{ headerShown: true, title: 'Dealer Application' }}
+/>
           </Stack>
 
         </CartProvider>

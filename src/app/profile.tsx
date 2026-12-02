@@ -119,6 +119,21 @@ export default function ProfileScreen() {
   <Text style={styles.arrow}>›</Text>
 </TouchableOpacity>
 
+
+<TouchableOpacity
+  style={styles.menuItem}
+  onPress={() => router.push('/dealer-application')}
+>
+  <Text style={styles.menuIcon}>🏪</Text>
+
+  <Text style={styles.menuText}>
+    Become a Dealer
+  </Text>
+
+  <Text style={styles.arrow}>›</Text>
+</TouchableOpacity>
+
+
         <TouchableOpacity
           style={[
             styles.logoutButton,

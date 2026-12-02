@@ -1,3 +1,4 @@
+
 import type { CartItem } from '@/context/CartContext';
 import type { Timestamp } from 'firebase/firestore';
 
@@ -10,6 +11,8 @@ export type OrderStatus =
   | 'cancelled';
 
 export type PaymentMethod = 'cod';
+
+export type OrderType = 'customer' | 'dealer';
 
 export type DeliveryDetails = {
   name: string;
@@ -36,6 +39,10 @@ export type CreateOrderData = {
   total: number;
   paymentMethod: PaymentMethod;
   status: OrderStatus;
+
+  // Dealer order details
+  orderType?: OrderType;
+  dealerId?: string;
 };
 
 export function convertCartToOrderItems(

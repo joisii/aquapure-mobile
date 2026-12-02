@@ -7,12 +7,10 @@ import React, {
   ReactNode,
 } from 'react';
 
-import {
-  onAuthStateChanged,
-  User,
-} from 'firebase/auth';
+import { onAuthStateChanged, User } from 'firebase/auth';
+import { doc, getDoc } from 'firebase/firestore';
 
-import { auth } from '@/config/firebase';
+import { auth, db } from '@/config/firebase';
 
 import {
   registerUser,
@@ -20,52 +18,63 @@ import {
   logoutUser,
 } from '@/services/auth.service';
 
-// Define what our AuthContext provides
+export type UserRole = 'customer' | 'dealer' | 'admin';
+
 type AuthContextType = {
   user: User | null;
+  role: UserRole | null;
   loading: boolean;
-
-  register: (
-    name: string,
-    email: string,
-    password: string
-  ) => Promise<void>;
-
-  login: (
-    email: string,
-    password: string
-  ) => Promise<void>;
-
+  register: (name: string, email: string, password: string) => Promise<void>;
+  login: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
 };
 
-// Create the context
-const AuthContext = createContext<AuthContextType | undefined>(
-  undefined
-);
+const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 type AuthProviderProps = {
   children: ReactNode;
 };
 
-// AuthProvider makes authentication available throughout the app
 export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<User | null>(null);
-
+  const [role, setRole] = useState<UserRole | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // Listen for Firebase authentication changes
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+      setLoading(true);
       setUser(currentUser);
+
+      if (currentUser) {
+        try {
+          const userSnapshot = await getDoc(
+            doc(db, 'users', currentUser.uid)
+          );
+
+          const userRole = userSnapshot.data()?.role as UserRole | undefined;
+
+          setRole(
+            userSnapshot.exists() &&
+            ['customer', 'dealer', 'admin'].includes(userRole ?? '')
+              ? userRole!
+              : null
+          );
+
+          console.log('Logged-in user role:', userRole);
+        } catch (error) {
+          console.error('Error fetching user role:', error);
+          setRole(null);
+        }
+      } else {
+        setRole(null);
+      }
+
       setLoading(false);
     });
 
-    // Stop listening when the provider unmounts
     return unsubscribe;
   }, []);
 
-  // Register a customer
   const register = async (
     name: string,
     email: string,
@@ -74,35 +83,23 @@ export function AuthProvider({ children }: AuthProviderProps) {
     await registerUser(name, email, password);
   };
 
-  // Login a customer
-  const login = async (
-    email: string,
-    password: string
-  ) => {
+  const login = async (email: string, password: string) => {
     await loginUser(email, password);
   };
 
-  // Logout a customer
   const logout = async () => {
     await logoutUser();
   };
 
   return (
     <AuthContext.Provider
-      value={{
-        user,
-        loading,
-        register,
-        login,
-        logout,
-      }}
+      value={{ user, role, loading, register, login, logout }}
     >
       {children}
     </AuthContext.Provider>
   );
 }
 
-// Custom hook to access authentication
 export function useAuth() {
   const context = useContext(AuthContext);
 
